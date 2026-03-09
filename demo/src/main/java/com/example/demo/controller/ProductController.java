@@ -24,7 +24,7 @@ public class ProductController {
     public String listProducts(Model model) {
         List<Product> productList = productService.getAllProducts();
         model.addAttribute("products", productList);
-        return "product/list"; // list.html trong templates/product
+        return "product/list"; 
     }
 
     @GetMapping("/add")
@@ -42,17 +42,35 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    @GetMapping("/edit/{id}")
+    @PostMapping("/edit/{id}")
     public String showEditForm(@PathVariable("id") Long id, Model model) {
+
         Product product = productService.getProductById(id);
+
         model.addAttribute("product", product);
         model.addAttribute("categories", categoryService.getAllCategories());
+
         return "product/edit";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/update/{id}")
+    public String updateProduct(@PathVariable("id") Long id,
+                                @ModelAttribute("product") Product product,
+                                @RequestParam("category") Long categoryId) {
+
+        product.setId(id);
+        product.setCategory(categoryService.getCategoryById(categoryId));
+
+        productService.saveProduct(product);
+
+        return "redirect:/products";
+    }
+
+    @PostMapping("/delete/{id}")
     public String deleteProduct(@PathVariable("id") Long id) {
+
         productService.deleteProduct(id);
+
         return "redirect:/products";
     }
 }
